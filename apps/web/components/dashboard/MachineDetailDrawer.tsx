@@ -6,8 +6,11 @@ import { usePlantStore } from "@/stores/plantStore";
 import { PART_DESCRIPTIONS } from "@/scene/sceneManifest";
 import { Activity, Info, Play, Square, Wrench, AlertTriangle } from "lucide-react";
 
+const CONTROLLABLE_MACHINES = new Set(["M-101", "M-202", "M-203", "M-301", "M-401", "M-402", "M-502"]);
+
 export function MachineDetailDrawer() {
   const machines = usePlantStore((s) => s.machines);
+  const setMachines = usePlantStore((s) => s.setMachines);
   const selectedId = usePlantStore((s) => s.selectedMachineId);
   const selectedPart = usePlantStore((s) => s.selectedPart);
   const setSelectedMachineId = usePlantStore((s) => s.setSelectedMachineId);
@@ -100,7 +103,18 @@ export function MachineDetailDrawer() {
           idempotency_key: `${machine.id}-${command}-${Date.now()}`,
         }),
       });
-      setCmdMsg(`Command ${res.command_id}: ${res.status}`);
+      setCmdMsg(`Command ${res.command_id}: ${res.status}...`);
+      await new Promise((r) => setTimeout(r, 500));
+      const finalCmd = await apiFetch<{ command_id: string; status: string; error_message?: string }>(
+        `/api/v1/commands/${res.command_id}`
+      );
+      setCmdMsg(
+        finalCmd.error_message
+          ? `Command ${finalCmd.command_id}: ${finalCmd.status} (${finalCmd.error_message})`
+          : `Command ${finalCmd.command_id}: ${finalCmd.status}`
+      );
+      const refreshed = await apiFetch<any[]>("/api/v1/machines");
+      setMachines(refreshed);
     } catch (e: any) {
       setCmdMsg(`Error: ${e.message}`);
     } finally {
@@ -137,20 +151,28 @@ export function MachineDetailDrawer() {
 
       {/* Controls */}
       <div className="flex flex-wrap gap-2">
-        <button
-          disabled={busy}
-          onClick={() => sendCommand("START")}
-          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 disabled:opacity-50 text-xs font-medium text-white transition"
-        >
-          <Play className="w-3.5 h-3.5" /> Start
-        </button>
-        <button
-          disabled={busy}
-          onClick={() => sendCommand("STOP")}
-          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-700 hover:bg-slate-600 disabled:opacity-50 text-xs font-medium text-white transition"
-        >
-          <Square className="w-3.5 h-3.5" /> Stop
-        </button>
+        {CONTROLLABLE_MACHINES.has(machine.id) ? (
+          <>
+            <button
+              disabled={busy}
+              onClick={() => sendCommand("START")}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 disabled:opacity-50 text-xs font-medium text-white transition"
+            >
+              <Play className="w-3.5 h-3.5" /> Start
+            </button>
+            <button
+              disabled={busy}
+              onClick={() => sendCommand("STOP")}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-700 hover:bg-slate-600 disabled:opacity-50 text-xs font-medium text-white transition"
+            >
+              <Square className="w-3.5 h-3.5" /> Stop
+            </button>
+          </>
+        ) : (
+          <span className="text-[11px] font-mono text-slate-400 bg-slate-900/80 border border-slate-800 rounded px-2.5 py-1">
+            PASSIVE / AUTOMATIC UNIT · Driven by upstream flow &amp; recipe
+          </span>
+        )}
         {machine.id === "M-102" && (
           <button
             disabled={busy}
