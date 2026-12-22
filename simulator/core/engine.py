@@ -237,6 +237,7 @@ class PlantSimulator:
             q_502,
             m501.temp_c,
             self.faults.has_fault("M-503", FaultType.CIP_RETURN_FAULT, t),
+            self.cip_phase,
         )
         m501.step(q_503_ret, m503.return_temp_c, q_502, dt_s)
         if self.cip_active:

@@ -3,11 +3,15 @@
 import React, { useState } from "react";
 import { apiFetch } from "@/lib/api";
 import { usePlantStore } from "@/stores/plantStore";
-import { Activity, Play, Square, Wrench, AlertTriangle } from "lucide-react";
+import { PART_DESCRIPTIONS } from "@/scene/sceneManifest";
+import { Activity, Info, Play, Square, Wrench, AlertTriangle } from "lucide-react";
 
 export function MachineDetailDrawer() {
   const machines = usePlantStore((s) => s.machines);
   const selectedId = usePlantStore((s) => s.selectedMachineId);
+  const selectedPart = usePlantStore((s) => s.selectedPart);
+  const setSelectedMachineId = usePlantStore((s) => s.setSelectedMachineId);
+  const routes = usePlantStore((s) => s.routes);
   const telemetry = usePlantStore((s) => s.telemetry);
   const alarms = usePlantStore((s) => s.alarms);
   const [cmdMsg, setCmdMsg] = useState<string | null>(null);
@@ -15,11 +19,66 @@ export function MachineDetailDrawer() {
   const [rpmInput, setRpmInput] = useState("1200");
   const [tempInput, setTempInput] = useState("73.5");
 
+  const partDesc = selectedPart ? PART_DESCRIPTIONS[selectedPart.id] : null;
+
+  if (selectedPart && selectedPart.kind !== "machine" && partDesc) {
+    const isPipe = selectedPart.kind === "pipe";
+    const flow = isPipe ? routes[selectedPart.id] ?? 0 : null;
+    const zoneMachines = !isPipe ? machines.filter((m) => m.zone_id === selectedPart.id) : [];
+
+    return (
+      <div className="rounded-xl border border-slate-800/80 bg-[#0b111d] p-5 space-y-4">
+        <div className="border-b border-slate-800 pb-3">
+          <span className="font-mono text-xs px-2 py-0.5 rounded bg-sky-500/20 text-sky-300 border border-sky-500/40">
+            {isPipe ? "PIPE ROUTE" : "FACTORY ZONE"} · {selectedPart.id}
+          </span>
+          <h3 className="text-base font-semibold text-white mt-2">{partDesc.title}</h3>
+        </div>
+
+        <div className="rounded-lg bg-slate-950/70 border border-slate-800 p-3 space-y-2 text-xs">
+          <div className="flex items-center gap-1.5 font-mono text-sky-400 text-[11px]">
+            <Info className="w-3.5 h-3.5" /> WHAT IT DOES
+          </div>
+          <p className="text-slate-200 leading-relaxed">{partDesc.role}</p>
+          <p className="text-slate-400 font-mono text-[11px]">{partDesc.engineering}</p>
+          <p className="text-amber-300/90 text-[11px]">
+            <strong>If it fails:</strong> {partDesc.ifFails}
+          </p>
+        </div>
+
+        {isPipe && flow !== null && (
+          <div className="rounded-lg bg-slate-900/70 border border-slate-800 px-3 py-2">
+            <div className="text-[10px] font-mono text-slate-400">LIVE FLOW RATE</div>
+            <div className="text-lg font-mono font-bold text-emerald-400 tabular-nums">{flow.toFixed(2)} L/min</div>
+          </div>
+        )}
+
+        {!isPipe && zoneMachines.length > 0 && (
+          <div className="space-y-1.5">
+            <div className="text-xs font-mono text-slate-400">MACHINES IN THIS ZONE (CLICK TO INSPECT)</div>
+            <div className="grid grid-cols-1 gap-1.5">
+              {zoneMachines.map((zm) => (
+                <button
+                  key={zm.id}
+                  onClick={() => setSelectedMachineId(zm.id)}
+                  className="flex items-center justify-between px-3 py-2 rounded-lg bg-slate-950/70 hover:bg-slate-900 border border-slate-800 text-xs font-mono"
+                >
+                  <span className="text-sky-400 font-bold">{zm.id} · {zm.name}</span>
+                  <span className="text-slate-300">{zm.state}</span>
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
+      </div>
+    );
+  }
+
   const machine = machines.find((m) => m.id === selectedId);
   if (!machine) {
     return (
       <div className="rounded-xl border border-slate-800/80 bg-[#0b111d] p-5 text-sm text-slate-400">
-        Select an equipment unit in the 3D Twin or Process HMI to inspect live telemetry and controls.
+        Click any machine, pipe, or zone in the 3D Twin or Process HMI to see its description, live telemetry, and controls.
       </div>
     );
   }
@@ -140,6 +199,19 @@ export function MachineDetailDrawer() {
         </div>
       )}
       {cmdMsg && <div className="text-xs font-mono text-sky-300 bg-sky-950/40 border border-sky-800/50 rounded px-2.5 py-1.5">{cmdMsg}</div>}
+
+      {partDesc && (
+        <div className="rounded-lg bg-slate-950/70 border border-slate-800 p-3 space-y-1.5 text-xs">
+          <div className="flex items-center gap-1.5 font-mono text-sky-400 text-[11px]">
+            <Info className="w-3.5 h-3.5" /> WHAT THIS MACHINE DOES
+          </div>
+          <p className="text-slate-200 leading-relaxed">{partDesc.role}</p>
+          <p className="text-slate-400 font-mono text-[11px]">{partDesc.engineering}</p>
+          <p className="text-amber-300/90 text-[11px]">
+            <strong>If it fails:</strong> {partDesc.ifFails}
+          </p>
+        </div>
+      )}
 
       {/* Live Metrics */}
       <div>

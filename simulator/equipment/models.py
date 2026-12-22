@@ -79,16 +79,32 @@ class CentrifugalPump(BaseMachine):
         else:
             self.state = MachineState.STOPPED
 
-    def compute_flow(self, restriction_factor: float = 1.0, available_inlet_l_min: float | None = None) -> float:
+    def compute_flow(
+        self,
+        restriction_factor: float = 1.0,
+        available_inlet_l_min: float | None = None,
+        system_resistance_bar: float = 0.25,
+    ) -> float:
         if self.actual_rpm <= 1.0 or self.faulted:
             self.flow_l_min = 0.0
             self.pressure_bar = 0.0
             return 0.0
-        raw_flow = self.nominal_flow_l_min * (self.actual_rpm / self.max_rpm) * max(0.0, min(1.0, restriction_factor))
+        # Affinity-law parabolic H-Q pump curve balanced against system resistance
+        speed_ratio = self.actual_rpm / self.max_rpm
+        shutoff_bar = self.nominal_pressure_bar * 1.45 * (speed_ratio ** 2)
+        net_head_ratio = max(0.05, (shutoff_bar - system_resistance_bar * 0.35) / max(0.1, shutoff_bar))
+        raw_flow = (
+            self.nominal_flow_l_min
+            * speed_ratio
+            * (net_head_ratio ** 0.5)
+            * max(0.0, min(1.0, restriction_factor))
+        )
         if available_inlet_l_min is not None:
             raw_flow = min(raw_flow, max(0.0, available_inlet_l_min))
         self.flow_l_min = raw_flow
-        self.pressure_bar = self.nominal_pressure_bar * ((self.actual_rpm / self.max_rpm) ** 2)
+        # Parabolic pressure drop with flow along H-Q curve
+        flow_ratio = raw_flow / max(1.0, self.nominal_flow_l_min)
+        self.pressure_bar = max(0.0, shutoff_bar - 0.45 * self.nominal_pressure_bar * (flow_ratio ** 2))
         self.metrics = {
             "speed_setpoint_rpm": round(self.speed_setpoint_rpm, 2),
             "actual_rpm": round(self.actual_rpm, 2),
@@ -200,6 +216,8 @@ class PlateHeatExchanger(BaseMachine):
         self.flow_l_min = 0.0
 
     def step(self, flow_l_min: float, inlet_temp_c: float, dt_s: float, heating_loss: bool) -> float:
+        import math
+
         self.flow_l_min = flow_l_min
         self.inlet_temp_c = inlet_temp_c
         if heating_loss:
@@ -207,10 +225,20 @@ class PlateHeatExchanger(BaseMachine):
             effective_target = inlet_temp_c + 2.0
         else:
             self.faulted = False
-            effective_target = self.target_temp_c if self.command_run else inlet_temp_c
+            if self.command_run and flow_l_min > 0.1:
+                # NTU-Effectiveness heat transfer: eps = 1 - exp(-UA / (m_dot * cp))
+                m_dot_kg_s = (flow_l_min * 1.03) / 60.0  # milk density ~1.03 kg/L
+                cp_kj_kg_k = 3.93  # milk specific heat
+                c_min = max(0.5, m_dot_kg_s * cp_kj_kg_k)
+                ntu = self.ua_kw_per_k / c_min
+                effectiveness = 1.0 - math.exp(-ntu)
+                # Clamp to configured recipe target via steam control valve modulation
+                max_achievable = inlet_temp_c + effectiveness * (self.medium_temp_c - inlet_temp_c)
+                effective_target = min(self.target_temp_c, max(inlet_temp_c, max_achievable))
+            else:
+                effective_target = inlet_temp_c
 
         if flow_l_min > 0.1 and dt_s > 0:
-            # First-order lumped thermal response toward effective target
             tau_s = max(2.0, self.thermal_mass_kj_per_k / max(1.0, self.ua_kw_per_k))
             alpha = min(1.0, dt_s / tau_s)
             self.outlet_temp_c += alpha * (effective_target - self.outlet_temp_c)
@@ -266,8 +294,10 @@ class HoldingTube(BaseMachine):
     def step(self, flow_l_min: float, inlet_temp_c: float, dt_s: float) -> tuple[float, float]:
         self.flow_l_min = flow_l_min
         flow_l_s = flow_l_min / 60.0
-        self.residence_time_s = (self.effective_volume_l / flow_l_s) if flow_l_s > 0.01 else 0.0
-        self.outlet_temp_c = inlet_temp_c - 0.3
+        mean_res = (self.effective_volume_l / flow_l_s) if flow_l_s > 0.01 else 0.0
+        # Turbulent fastest-particle factor (0.8x mean velocity) per dairy HTST engineering
+        self.residence_time_s = mean_res * 0.8
+        self.outlet_temp_c = inlet_temp_c - (0.3 if flow_l_min > 0.1 else 0.0)
         if flow_l_min > 0.1:
             self.state = MachineState.WARNING if self.outlet_temp_c < self.min_temp_c else MachineState.RUNNING
         else:
@@ -441,8 +471,9 @@ class CIPReturnUnit(BaseMachine):
         super().__init__(config=config)
         self.return_flow_l_min = 0.0
         self.return_temp_c = 60.0
+        self.conductivity_ms_cm = 0.5
 
-    def step(self, supply_flow_l_min: float, supply_temp_c: float, return_fault: bool) -> float:
+    def step(self, supply_flow_l_min: float, supply_temp_c: float, return_fault: bool, cip_phase: str = "IDLE") -> float:
         if return_fault:
             self.faulted = True
             self.return_flow_l_min = supply_flow_l_min * 0.25
@@ -452,9 +483,20 @@ class CIPReturnUnit(BaseMachine):
             self.return_flow_l_min = supply_flow_l_min * 0.96
             self.state = MachineState.RUNNING if supply_flow_l_min > 0.1 else MachineState.STOPPED
         self.return_temp_c = max(20.0, supply_temp_c - 6.0)
+        cond_map = {
+            "IDLE": 0.2,
+            "PRE_RINSE": 0.8,
+            "CAUSTIC_WASH": 45.0,
+            "INTERMEDIATE_RINSE": 2.2,
+            "SANITIZE": 15.0,
+            "COMPLETE": 0.4,
+        }
+        target_cond = cond_map.get(cip_phase, 0.5) if supply_flow_l_min > 0.1 else 0.2
+        self.conductivity_ms_cm += 0.25 * (target_cond - self.conductivity_ms_cm)
         self.metrics = {
             "return_flow_l_min": round(self.return_flow_l_min, 2),
             "return_temp_c": round(self.return_temp_c, 2),
+            "conductivity_ms_cm": round(self.conductivity_ms_cm, 2),
         }
         return self.return_flow_l_min
 

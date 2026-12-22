@@ -74,6 +74,7 @@ interface PlantState {
     active_faults: any[];
   } | null;
   selectedMachineId: string | null;
+  selectedPart: { kind: "machine" | "pipe" | "zone"; id: string } | null;
   wsConnected: boolean;
   visibleZones: Record<string, boolean>;
 
@@ -86,6 +87,7 @@ interface PlantState {
   setOEE: (oee: OEEMetrics) => void;
   setSimStatus: (status: any) => void;
   setSelectedMachineId: (id: string | null) => void;
+  setSelectedPart: (part: { kind: "machine" | "pipe" | "zone"; id: string } | null) => void;
   setWsConnected: (connected: boolean) => void;
   toggleZone: (zoneId: string) => void;
 }
@@ -100,6 +102,7 @@ export const usePlantStore = create<PlantState>((set) => ({
   routes: {},
   simStatus: null,
   selectedMachineId: "M-103",
+  selectedPart: { kind: "machine", id: "M-103" },
   wsConnected: false,
   visibleZones: { Z01: true, Z02: true, Z03: true, Z04: true, Z05: true },
 
@@ -118,7 +121,16 @@ export const usePlantStore = create<PlantState>((set) => ({
       simStatus,
       routes: simStatus?.routes || {},
     }),
-  setSelectedMachineId: (selectedMachineId) => set({ selectedMachineId }),
+  setSelectedMachineId: (selectedMachineId) =>
+    set({
+      selectedMachineId,
+      selectedPart: selectedMachineId ? { kind: "machine", id: selectedMachineId } : null,
+    }),
+  setSelectedPart: (selectedPart) =>
+    set({
+      selectedPart,
+      selectedMachineId: selectedPart?.kind === "machine" ? selectedPart.id : null,
+    }),
   setWsConnected: (wsConnected) => set({ wsConnected }),
   toggleZone: (zoneId) =>
     set((s) => ({

@@ -79,7 +79,7 @@ machines:
     plc_id: PLC-02
     type: holding_tube
     params:
-      effective_volume_l: 45.0
+      effective_volume_l: 48.0
       min_residence_time_s: 15.0
       min_temp_c: 72.0
       heat_loss_coeff: 0.02

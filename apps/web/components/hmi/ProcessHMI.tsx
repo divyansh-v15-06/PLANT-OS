@@ -14,6 +14,7 @@ export function ProcessHMI() {
   const machines = usePlantStore((s) => s.machines);
   const selectedMachineId = usePlantStore((s) => s.selectedMachineId);
   const setSelectedMachineId = usePlantStore((s) => s.setSelectedMachineId);
+  const setSelectedPart = usePlantStore((s) => s.setSelectedPart);
   const routes = usePlantStore((s) => s.routes);
 
   const byId = Object.fromEntries(machines.map((m) => [m.id, m]));
@@ -52,9 +53,19 @@ export function ProcessHMI() {
               Click any unit to inspect live tags, trends, and submit supervisory commands.
             </p>
           </div>
-          <div className="flex gap-3 text-[11px] font-mono">
-            <span className="text-emerald-400">● PRODUCT FLOW: {(routes["R-05"] ?? 0).toFixed(1)} L/min</span>
-            <span className="text-amber-400">● DIVERT RETURN: {(routes["R-10"] ?? 0).toFixed(1)} L/min</span>
+          <div className="flex gap-2 text-[11px] font-mono">
+            <button
+              onClick={() => setSelectedPart({ kind: "pipe", id: "R-05" })}
+              className="px-2 py-0.5 rounded bg-emerald-950/60 border border-emerald-700/50 text-emerald-400 hover:border-emerald-400"
+            >
+              ● PRODUCT R-05: {(routes["R-05"] ?? 0).toFixed(1)} L/min
+            </button>
+            <button
+              onClick={() => setSelectedPart({ kind: "pipe", id: "R-10" })}
+              className="px-2 py-0.5 rounded bg-amber-950/60 border border-amber-700/50 text-amber-400 hover:border-amber-400"
+            >
+              ● DIVERT R-10: {(routes["R-10"] ?? 0).toFixed(1)} L/min
+            </button>
           </div>
         </div>
 

@@ -195,15 +195,21 @@ function MachineMesh({
 }
 
 function Pipe({
+  id,
   from,
   to,
   flow,
   type,
+  selected,
+  onSelect,
 }: {
+  id: string;
   from: [number, number, number];
   to: [number, number, number];
   flow: number;
   type: "PRODUCT" | "CIP" | "RETURN";
+  selected: boolean;
+  onSelect: (id: string) => void;
 }) {
   const { pos, quat, len } = useMemo(() => {
     const a = new THREE.Vector3(...from);
@@ -216,16 +222,40 @@ function Pipe({
   }, [from, to]);
 
   const active = flow > 0.5;
-  const baseColor =
-    type === "CIP" ? (active ? "#38bdf8" : "#1e3a5f") : type === "RETURN" ? (active ? "#f59e0b" : "#3f2e18") : active ? "#10b981" : "#1e293b";
+  const baseColor = selected
+    ? "#ffffff"
+    : type === "CIP"
+    ? active
+      ? "#38bdf8"
+      : "#1e3a5f"
+    : type === "RETURN"
+    ? active
+      ? "#f59e0b"
+      : "#3f2e18"
+    : active
+    ? "#10b981"
+    : "#1e293b";
 
   return (
-    <mesh position={pos} quaternion={quat}>
-      <cylinderGeometry args={[0.07, 0.07, len, 10]} />
+    <mesh
+      position={pos}
+      quaternion={quat}
+      onClick={(e) => {
+        e.stopPropagation();
+        onSelect(id);
+      }}
+      onPointerOver={() => {
+        document.body.style.cursor = "pointer";
+      }}
+      onPointerOut={() => {
+        document.body.style.cursor = "auto";
+      }}
+    >
+      <cylinderGeometry args={[selected ? 0.11 : 0.08, selected ? 0.11 : 0.08, len, 10]} />
       <meshStandardMaterial
         color={baseColor}
-        emissive={active ? baseColor : "#000000"}
-        emissiveIntensity={active ? 0.55 : 0}
+        emissive={selected ? "#38bdf8" : active ? baseColor : "#000000"}
+        emissiveIntensity={selected ? 0.8 : active ? 0.55 : 0}
         metalness={0.5}
         roughness={0.3}
       />
@@ -237,7 +267,9 @@ export function PlantTwinCanvas() {
   const machines = usePlantStore((s) => s.machines);
   const routes = usePlantStore((s) => s.routes);
   const selectedMachineId = usePlantStore((s) => s.selectedMachineId);
+  const selectedPart = usePlantStore((s) => s.selectedPart);
   const setSelectedMachineId = usePlantStore((s) => s.setSelectedMachineId);
+  const setSelectedPart = usePlantStore((s) => s.setSelectedPart);
   const visibleZones = usePlantStore((s) => s.visibleZones);
   const toggleZone = usePlantStore((s) => s.toggleZone);
   const [camPreset, setCamPreset] = useState<[number, number, number]>([0, 20, 26]);
@@ -306,15 +338,26 @@ export function PlantTwinCanvas() {
           position={[0, -0.01, 1]}
         />
 
-        {/* Zone Floor Boundaries */}
+        {/* Zone Floor Boundaries (clickable for description) */}
         {Object.entries(ZONE_BOUNDS).map(([zid, z]) =>
           visibleZones[zid] ? (
             <group key={zid} position={z.center}>
-              <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.01, 0]}>
+              <mesh
+                rotation={[-Math.PI / 2, 0, 0]}
+                position={[0, 0.01, 0]}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setSelectedPart({ kind: "zone", id: zid });
+                }}
+              >
                 <planeGeometry args={z.size} />
-                <meshStandardMaterial color={z.color} transparent opacity={0.06} />
+                <meshStandardMaterial
+                  color={z.color}
+                  transparent
+                  opacity={selectedPart?.kind === "zone" && selectedPart.id === zid ? 0.18 : 0.06}
+                />
               </mesh>
-              <Html position={[0, 0.1, z.size[1] / 2 - 0.5]} center distanceFactor={24}>
+              <Html position={[0, 0.1, z.size[1] / 2 - 0.5]} center distanceFactor={24} style={{ pointerEvents: "none" }}>
                 <div className="text-[10px] font-mono tracking-widest text-slate-400/80 uppercase whitespace-nowrap">
                   {z.name}
                 </div>
@@ -323,9 +366,18 @@ export function PlantTwinCanvas() {
           ) : null
         )}
 
-        {/* Pipes */}
+        {/* Clickable Pipes */}
         {PIPE_SEGMENTS.map((seg) => (
-          <Pipe key={seg.id} from={seg.from} to={seg.to} flow={routes[seg.id] ?? 0} type={seg.type} />
+          <Pipe
+            key={seg.id}
+            id={seg.id}
+            from={seg.from}
+            to={seg.to}
+            flow={routes[seg.id] ?? 0}
+            type={seg.type}
+            selected={selectedPart?.kind === "pipe" && selectedPart.id === seg.id}
+            onSelect={(pid) => setSelectedPart({ kind: "pipe", id: pid })}
+          />
         ))}
 
         {/* 15 Primary Equipment Units */}
