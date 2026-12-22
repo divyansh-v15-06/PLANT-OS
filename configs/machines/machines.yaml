@@ -1,0 +1,172 @@
+# Illustrative engineering parameters for simulated dairy equipment.
+# These are configurable simulation defaults and not certified physical specs.
+machines:
+  - id: M-101
+    name: Reception Transfer Pump
+    zone_id: Z01
+    plc_id: PLC-01
+    type: centrifugal_pump
+    params:
+      nominal_flow_l_min: 200.0
+      max_rpm: 1500.0
+      min_rpm: 300.0
+      default_speed_rpm: 1200.0
+      nominal_pressure_bar: 2.5
+      ramp_rate_rpm_per_s: 500.0
+
+  - id: M-102
+    name: Milk Filtration Unit
+    zone_id: Z01
+    plc_id: PLC-01
+    type: filter
+    params:
+      max_flow_l_min: 250.0
+      clean_dp_bar: 0.15
+      max_dp_bar: 2.0
+      fouling_rate_per_s: 0.0002
+
+  - id: M-103
+    name: Raw Milk Storage Tank
+    zone_id: Z01
+    plc_id: PLC-01
+    type: storage_tank
+    params:
+      capacity_l: 10000.0
+      initial_volume_l: 4500.0
+      initial_temp_c: 4.5
+      high_level_pct: 90.0
+      low_level_pct: 10.0
+
+  - id: M-201
+    name: Balance Tank
+    zone_id: Z02
+    plc_id: PLC-02
+    type: process_tank
+    params:
+      capacity_l: 1000.0
+      initial_volume_l: 400.0
+      initial_temp_c: 5.0
+      high_level_pct: 85.0
+      low_level_pct: 15.0
+
+  - id: M-202
+    name: Plate Heat Exchanger
+    zone_id: Z02
+    plc_id: PLC-02
+    type: heat_exchanger
+    params:
+      target_temp_c: 73.5
+      medium_temp_c: 82.0
+      ua_kw_per_k: 18.0
+      thermal_mass_kj_per_k: 120.0
+      nominal_flow_l_min: 150.0
+
+  - id: M-203
+    name: Homogenizer
+    zone_id: Z02
+    plc_id: PLC-02
+    type: homogenizer
+    params:
+      pressure_setpoint_bar: 180.0
+      max_pressure_bar: 250.0
+      max_rpm: 1800.0
+      default_speed_rpm: 1450.0
+      nominal_flow_l_min: 150.0
+
+  - id: M-204
+    name: Holding Tube
+    zone_id: Z02
+    plc_id: PLC-02
+    type: holding_tube
+    params:
+      effective_volume_l: 45.0
+      min_residence_time_s: 15.0
+      min_temp_c: 72.0
+      heat_loss_coeff: 0.02
+
+  - id: M-205
+    name: Diversion Valve
+    zone_id: Z02
+    plc_id: PLC-02
+    type: diversion_valve
+    params:
+      travel_time_s: 1.5
+      default_position_pct: 100.0
+
+  - id: M-301
+    name: Cooling Unit
+    zone_id: Z03
+    plc_id: PLC-03
+    type: cooling_unit
+    params:
+      target_temp_c: 4.0
+      coolant_temp_c: 1.5
+      ua_kw_per_k: 22.0
+      thermal_mass_kj_per_k: 100.0
+
+  - id: M-302
+    name: Processed Milk Storage Tank
+    zone_id: Z03
+    plc_id: PLC-03
+    type: storage_tank
+    params:
+      capacity_l: 12000.0
+      initial_volume_l: 3000.0
+      initial_temp_c: 4.0
+      high_level_pct: 90.0
+      low_level_pct: 10.0
+
+  - id: M-401
+    name: Bottle Filling Machine
+    zone_id: Z04
+    plc_id: PLC-04
+    type: filling_machine
+    params:
+      fill_volume_l: 1.0
+      cycle_time_s: 0.5
+      reject_probability: 0.01
+
+  - id: M-402
+    name: Capping and Packaging Unit
+    zone_id: Z04
+    plc_id: PLC-04
+    type: packaging_machine
+    params:
+      units_per_case: 12
+      cycle_time_s: 0.45
+      reject_probability: 0.005
+
+  - id: M-501
+    name: CIP Solution Tank
+    zone_id: Z05
+    plc_id: PLC-05
+    type: cip_tank
+    params:
+      capacity_l: 3000.0
+      initial_volume_l: 2200.0
+      initial_temp_c: 65.0
+      target_temp_c: 70.0
+      high_level_pct: 90.0
+      low_level_pct: 15.0
+
+  - id: M-502
+    name: CIP Circulation Pump
+    zone_id: Z05
+    plc_id: PLC-05
+    type: centrifugal_pump
+    params:
+      nominal_flow_l_min: 220.0
+      max_rpm: 1600.0
+      min_rpm: 400.0
+      default_speed_rpm: 1300.0
+      nominal_pressure_bar: 3.0
+      ramp_rate_rpm_per_s: 600.0
+
+  - id: M-503
+    name: CIP Return Unit
+    zone_id: Z05
+    plc_id: PLC-05
+    type: cip_return
+    params:
+      nominal_return_ratio: 0.96
+      heat_loss_c: 6.0

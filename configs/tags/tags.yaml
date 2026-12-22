@@ -1,0 +1,485 @@
+tags:
+  # --- Z01: Reception (PLC-01) ---
+  - id: tag-m101-start
+    name: PLANT.Z01.M101.PUMP.START_CMD
+    machine_id: M-101
+    description: Reception pump start command
+    logical_type: DO
+    data_type: bool
+    unit: bool
+    read_only: false
+    min_value: 0
+    max_value: 1
+    modbus: { plc_id: PLC-01, table: coil, address: 0, encoding: bool, scale: 1, offset: 0 }
+
+  - id: tag-m101-running
+    name: PLANT.Z01.M101.PUMP.RUNNING
+    machine_id: M-101
+    description: Reception pump running feedback
+    logical_type: DI
+    data_type: bool
+    unit: bool
+    read_only: true
+    min_value: 0
+    max_value: 1
+    modbus: { plc_id: PLC-01, table: coil, address: 1, encoding: bool, scale: 1, offset: 0 }
+
+  - id: tag-m101-fault
+    name: PLANT.Z01.M101.PUMP.FAULT
+    machine_id: M-101
+    description: Reception pump fault
+    logical_type: DI
+    data_type: bool
+    unit: bool
+    read_only: true
+    min_value: 0
+    max_value: 1
+    modbus: { plc_id: PLC-01, table: coil, address: 2, encoding: bool, scale: 1, offset: 0 }
+
+  - id: tag-m101-speed-sp
+    name: PLANT.Z01.M101.PUMP.SPEED_SP
+    machine_id: M-101
+    description: Reception pump speed setpoint
+    logical_type: AO
+    data_type: float32
+    unit: RPM
+    read_only: false
+    min_value: 0
+    max_value: 1500
+    modbus: { plc_id: PLC-01, table: holding_register, address: 0, encoding: uint16, scale: 1.0, offset: 0 }
+
+  - id: tag-m101-flow
+    name: PLANT.Z01.M101.PUMP.FLOW
+    machine_id: M-101
+    description: Reception pump flow rate
+    logical_type: AI
+    data_type: float32
+    unit: L/min
+    read_only: true
+    min_value: 0
+    max_value: 300
+    modbus: { plc_id: PLC-01, table: holding_register, address: 1, encoding: uint16, scale: 0.1, offset: 0 }
+
+  - id: tag-m101-pressure
+    name: PLANT.Z01.M101.PUMP.PRESSURE
+    machine_id: M-101
+    description: Reception pump outlet pressure
+    logical_type: AI
+    data_type: float32
+    unit: bar
+    read_only: true
+    min_value: 0
+    max_value: 10
+    modbus: { plc_id: PLC-01, table: holding_register, address: 2, encoding: uint16, scale: 0.01, offset: 0 }
+
+  - id: tag-m102-dp
+    name: PLANT.Z01.M102.FILTER.DIFF_PRESSURE
+    machine_id: M-102
+    description: Milk filter differential pressure
+    logical_type: AI
+    data_type: float32
+    unit: bar
+    read_only: true
+    min_value: 0
+    max_value: 5
+    modbus: { plc_id: PLC-01, table: holding_register, address: 3, encoding: uint16, scale: 0.01, offset: 0 }
+
+  - id: tag-m102-loading
+    name: PLANT.Z01.M102.FILTER.LOADING
+    machine_id: M-102
+    description: Milk filter fouling percentage
+    logical_type: AI
+    data_type: float32
+    unit: "%"
+    read_only: true
+    min_value: 0
+    max_value: 100
+    modbus: { plc_id: PLC-01, table: holding_register, address: 4, encoding: uint16, scale: 0.1, offset: 0 }
+
+  - id: tag-m103-level
+    name: PLANT.Z01.M103.TANK.LEVEL
+    machine_id: M-103
+    description: Raw milk storage tank level
+    logical_type: AI
+    data_type: float32
+    unit: "%"
+    read_only: true
+    min_value: 0
+    max_value: 100
+    modbus: { plc_id: PLC-01, table: holding_register, address: 5, encoding: uint16, scale: 0.1, offset: 0 }
+
+  - id: tag-m103-temp
+    name: PLANT.Z01.M103.TANK.TEMPERATURE
+    machine_id: M-103
+    description: Raw milk storage tank temperature
+    logical_type: AI
+    data_type: float32
+    unit: "°C"
+    read_only: true
+    min_value: -10
+    max_value: 100
+    modbus: { plc_id: PLC-01, table: holding_register, address: 6, encoding: int16, scale: 0.1, offset: 0 }
+
+  - id: tag-m103-volume
+    name: PLANT.Z01.M103.TANK.VOLUME
+    machine_id: M-103
+    description: Raw milk storage tank volume
+    logical_type: AI
+    data_type: float32
+    unit: L
+    read_only: true
+    min_value: 0
+    max_value: 10000
+    modbus: { plc_id: PLC-01, table: holding_register, address: 7, encoding: uint16, scale: 1.0, offset: 0 }
+
+  - id: tag-plc01-health
+    name: PLANT.Z01.PLC01.COMM.HEALTH
+    machine_id: M-101
+    description: PLC-01 health status
+    logical_type: DI
+    data_type: bool
+    unit: bool
+    read_only: true
+    min_value: 0
+    max_value: 1
+    modbus: { plc_id: PLC-01, table: discrete_input, address: 0, encoding: bool, scale: 1, offset: 0 }
+
+  # --- Z02: Processing (PLC-02) ---
+  - id: tag-m201-level
+    name: PLANT.Z02.M201.TANK.LEVEL
+    machine_id: M-201
+    description: Balance tank level
+    logical_type: AI
+    data_type: float32
+    unit: "%"
+    read_only: true
+    min_value: 0
+    max_value: 100
+    modbus: { plc_id: PLC-02, table: holding_register, address: 0, encoding: uint16, scale: 0.1, offset: 0 }
+
+  - id: tag-m202-enable
+    name: PLANT.Z02.M202.HEATER.START_CMD
+    machine_id: M-202
+    description: Plate heat exchanger enable command
+    logical_type: DO
+    data_type: bool
+    unit: bool
+    read_only: false
+    min_value: 0
+    max_value: 1
+    modbus: { plc_id: PLC-02, table: coil, address: 0, encoding: bool, scale: 1, offset: 0 }
+
+  - id: tag-m202-temp-sp
+    name: PLANT.Z02.M202.HEATER.TEMP_SP
+    machine_id: M-202
+    description: Plate heat exchanger target temperature
+    logical_type: AO
+    data_type: float32
+    unit: "°C"
+    read_only: false
+    min_value: 20
+    max_value: 95
+    modbus: { plc_id: PLC-02, table: holding_register, address: 1, encoding: int16, scale: 0.1, offset: 0 }
+
+  - id: tag-m202-outlet-temp
+    name: PLANT.Z02.M202.HEATER.OUTLET_TEMP
+    machine_id: M-202
+    description: Plate heat exchanger outlet temperature
+    logical_type: AI
+    data_type: float32
+    unit: "°C"
+    read_only: true
+    min_value: 0
+    max_value: 120
+    modbus: { plc_id: PLC-02, table: holding_register, address: 2, encoding: int16, scale: 0.1, offset: 0 }
+
+  - id: tag-m203-start
+    name: PLANT.Z02.M203.HOMOGENIZER.START_CMD
+    machine_id: M-203
+    description: Homogenizer start command
+    logical_type: DO
+    data_type: bool
+    unit: bool
+    read_only: false
+    min_value: 0
+    max_value: 1
+    modbus: { plc_id: PLC-02, table: coil, address: 1, encoding: bool, scale: 1, offset: 0 }
+
+  - id: tag-m203-running
+    name: PLANT.Z02.M203.HOMOGENIZER.RUNNING
+    machine_id: M-203
+    description: Homogenizer running feedback
+    logical_type: DI
+    data_type: bool
+    unit: bool
+    read_only: true
+    min_value: 0
+    max_value: 1
+    modbus: { plc_id: PLC-02, table: coil, address: 2, encoding: bool, scale: 1, offset: 0 }
+
+  - id: tag-m203-pressure
+    name: PLANT.Z02.M203.HOMOGENIZER.PRESSURE
+    machine_id: M-203
+    description: Homogenizer operating pressure
+    logical_type: AI
+    data_type: float32
+    unit: bar
+    read_only: true
+    min_value: 0
+    max_value: 300
+    modbus: { plc_id: PLC-02, table: holding_register, address: 3, encoding: uint16, scale: 0.1, offset: 0 }
+
+  - id: tag-m204-temp
+    name: PLANT.Z02.M204.HOLDING.OUTLET_TEMP
+    machine_id: M-204
+    description: Holding tube outlet temperature
+    logical_type: AI
+    data_type: float32
+    unit: "°C"
+    read_only: true
+    min_value: 0
+    max_value: 120
+    modbus: { plc_id: PLC-02, table: holding_register, address: 4, encoding: int16, scale: 0.1, offset: 0 }
+
+  - id: tag-m204-res-time
+    name: PLANT.Z02.M204.HOLDING.RESIDENCE_TIME
+    machine_id: M-204
+    description: Holding tube estimated residence time
+    logical_type: AI
+    data_type: float32
+    unit: s
+    read_only: true
+    min_value: 0
+    max_value: 120
+    modbus: { plc_id: PLC-02, table: holding_register, address: 5, encoding: uint16, scale: 0.1, offset: 0 }
+
+  - id: tag-m205-pos
+    name: PLANT.Z02.M205.VALVE.POSITION
+    machine_id: M-205
+    description: Diversion valve actual position (100=forward, 0=divert)
+    logical_type: AI
+    data_type: float32
+    unit: "%"
+    read_only: true
+    min_value: 0
+    max_value: 100
+    modbus: { plc_id: PLC-02, table: holding_register, address: 6, encoding: uint16, scale: 0.1, offset: 0 }
+
+  - id: tag-m205-divert
+    name: PLANT.Z02.M205.VALVE.DIVERTED
+    machine_id: M-205
+    description: Diversion valve divert state active
+    logical_type: DI
+    data_type: bool
+    unit: bool
+    read_only: true
+    min_value: 0
+    max_value: 1
+    modbus: { plc_id: PLC-02, table: coil, address: 3, encoding: bool, scale: 1, offset: 0 }
+
+  # --- Z03: Cooling & Storage (PLC-03) ---
+  - id: tag-m301-start
+    name: PLANT.Z03.M301.COOLER.START_CMD
+    machine_id: M-301
+    description: Cooling unit start command
+    logical_type: DO
+    data_type: bool
+    unit: bool
+    read_only: false
+    min_value: 0
+    max_value: 1
+    modbus: { plc_id: PLC-03, table: coil, address: 0, encoding: bool, scale: 1, offset: 0 }
+
+  - id: tag-m301-outlet-temp
+    name: PLANT.Z03.M301.COOLER.OUTLET_TEMP
+    machine_id: M-301
+    description: Cooling unit outlet temperature
+    logical_type: AI
+    data_type: float32
+    unit: "°C"
+    read_only: true
+    min_value: -5
+    max_value: 90
+    modbus: { plc_id: PLC-03, table: holding_register, address: 0, encoding: int16, scale: 0.1, offset: 0 }
+
+  - id: tag-m302-level
+    name: PLANT.Z03.M302.TANK.LEVEL
+    machine_id: M-302
+    description: Processed milk storage tank level
+    logical_type: AI
+    data_type: float32
+    unit: "%"
+    read_only: true
+    min_value: 0
+    max_value: 100
+    modbus: { plc_id: PLC-03, table: holding_register, address: 1, encoding: uint16, scale: 0.1, offset: 0 }
+
+  - id: tag-m302-temp
+    name: PLANT.Z03.M302.TANK.TEMPERATURE
+    machine_id: M-302
+    description: Processed milk storage tank temperature
+    logical_type: AI
+    data_type: float32
+    unit: "°C"
+    read_only: true
+    min_value: -5
+    max_value: 50
+    modbus: { plc_id: PLC-03, table: holding_register, address: 2, encoding: int16, scale: 0.1, offset: 0 }
+
+  # --- Z04: Packaging (PLC-04) ---
+  - id: tag-m401-start
+    name: PLANT.Z04.M401.FILLER.START_CMD
+    machine_id: M-401
+    description: Bottle filler start command
+    logical_type: DO
+    data_type: bool
+    unit: bool
+    read_only: false
+    min_value: 0
+    max_value: 1
+    modbus: { plc_id: PLC-04, table: coil, address: 0, encoding: bool, scale: 1, offset: 0 }
+
+  - id: tag-m401-running
+    name: PLANT.Z04.M401.FILLER.RUNNING
+    machine_id: M-401
+    description: Bottle filler running feedback
+    logical_type: DI
+    data_type: bool
+    unit: bool
+    read_only: true
+    min_value: 0
+    max_value: 1
+    modbus: { plc_id: PLC-04, table: coil, address: 1, encoding: bool, scale: 1, offset: 0 }
+
+  - id: tag-m401-output
+    name: PLANT.Z04.M401.FILLER.OUTPUT_COUNT
+    machine_id: M-401
+    description: Bottle filler total produced count
+    logical_type: AI
+    data_type: float32
+    unit: bottles
+    read_only: true
+    min_value: 0
+    max_value: 65535
+    modbus: { plc_id: PLC-04, table: holding_register, address: 0, encoding: uint16, scale: 1.0, offset: 0 }
+
+  - id: tag-m401-reject
+    name: PLANT.Z04.M401.FILLER.REJECT_COUNT
+    machine_id: M-401
+    description: Bottle filler rejected count
+    logical_type: AI
+    data_type: float32
+    unit: bottles
+    read_only: true
+    min_value: 0
+    max_value: 65535
+    modbus: { plc_id: PLC-04, table: holding_register, address: 1, encoding: uint16, scale: 1.0, offset: 0 }
+
+  - id: tag-m402-start
+    name: PLANT.Z04.M402.PACKAGER.START_CMD
+    machine_id: M-402
+    description: Packaging unit start command
+    logical_type: DO
+    data_type: bool
+    unit: bool
+    read_only: false
+    min_value: 0
+    max_value: 1
+    modbus: { plc_id: PLC-04, table: coil, address: 2, encoding: bool, scale: 1, offset: 0 }
+
+  - id: tag-m402-output
+    name: PLANT.Z04.M402.PACKAGER.COMPLETED_COUNT
+    machine_id: M-402
+    description: Completed cases count
+    logical_type: AI
+    data_type: float32
+    unit: cases
+    read_only: true
+    min_value: 0
+    max_value: 65535
+    modbus: { plc_id: PLC-04, table: holding_register, address: 2, encoding: uint16, scale: 1.0, offset: 0 }
+
+  - id: tag-m402-jam
+    name: PLANT.Z04.M402.PACKAGER.JAM
+    machine_id: M-402
+    description: Packaging line jam indicator
+    logical_type: DI
+    data_type: bool
+    unit: bool
+    read_only: true
+    min_value: 0
+    max_value: 1
+    modbus: { plc_id: PLC-04, table: coil, address: 3, encoding: bool, scale: 1, offset: 0 }
+
+  # --- Z05: CIP (PLC-05) ---
+  - id: tag-m501-level
+    name: PLANT.Z05.M501.CIP.LEVEL
+    machine_id: M-501
+    description: CIP solution tank level
+    logical_type: AI
+    data_type: float32
+    unit: "%"
+    read_only: true
+    min_value: 0
+    max_value: 100
+    modbus: { plc_id: PLC-05, table: holding_register, address: 0, encoding: uint16, scale: 0.1, offset: 0 }
+
+  - id: tag-m501-temp
+    name: PLANT.Z05.M501.CIP.TEMPERATURE
+    machine_id: M-501
+    description: CIP solution tank temperature
+    logical_type: AI
+    data_type: float32
+    unit: "°C"
+    read_only: true
+    min_value: 0
+    max_value: 120
+    modbus: { plc_id: PLC-05, table: holding_register, address: 1, encoding: int16, scale: 0.1, offset: 0 }
+
+  - id: tag-m502-start
+    name: PLANT.Z05.M502.CIP_PUMP.START_CMD
+    machine_id: M-502
+    description: CIP circulation pump start command
+    logical_type: DO
+    data_type: bool
+    unit: bool
+    read_only: false
+    min_value: 0
+    max_value: 1
+    modbus: { plc_id: PLC-05, table: coil, address: 0, encoding: bool, scale: 1, offset: 0 }
+
+  - id: tag-m502-running
+    name: PLANT.Z05.M502.CIP_PUMP.RUNNING
+    machine_id: M-502
+    description: CIP circulation pump running feedback
+    logical_type: DI
+    data_type: bool
+    unit: bool
+    read_only: true
+    min_value: 0
+    max_value: 1
+    modbus: { plc_id: PLC-05, table: coil, address: 1, encoding: bool, scale: 1, offset: 0 }
+
+  - id: tag-m502-flow
+    name: PLANT.Z05.M502.CIP_PUMP.FLOW
+    machine_id: M-502
+    description: CIP circulation flow
+    logical_type: AI
+    data_type: float32
+    unit: L/min
+    read_only: true
+    min_value: 0
+    max_value: 300
+    modbus: { plc_id: PLC-05, table: holding_register, address: 2, encoding: uint16, scale: 0.1, offset: 0 }
+
+  - id: tag-m503-return-temp
+    name: PLANT.Z05.M503.CIP_RETURN.TEMPERATURE
+    machine_id: M-503
+    description: CIP return temperature
+    logical_type: AI
+    data_type: float32
+    unit: "°C"
+    read_only: true
+    min_value: 0
+    max_value: 120
+    modbus: { plc_id: PLC-05, table: holding_register, address: 3, encoding: int16, scale: 0.1, offset: 0 }

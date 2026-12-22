@@ -1,0 +1,23 @@
+recipes:
+  pasteurization_standard:
+    name: Standard HTST Simulation Recipe
+    target_temp_c: 73.5
+    min_divert_temp_c: 72.0
+    min_residence_time_s: 15.0
+    cooling_target_temp_c: 4.0
+
+  cip_standard:
+    name: Standard 4-Phase CIP Cycle
+    phases:
+      - name: PRE_RINSE
+        duration_s: 30
+        target_temp_c: 35.0
+      - name: CAUSTIC_WASH
+        duration_s: 60
+        target_temp_c: 75.0
+      - name: INTERMEDIATE_RINSE
+        duration_s: 30
+        target_temp_c: 30.0
+      - name: SANITIZE
+        duration_s: 45
+        target_temp_c: 82.0

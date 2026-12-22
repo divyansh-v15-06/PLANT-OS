@@ -1,0 +1,10 @@
+FROM python:3.12-slim
+
+WORKDIR /app
+RUN pip install --no-cache-dir pyyaml pymodbus
+
+COPY simulator ./simulator
+COPY virtual-plc ./virtual-plc
+COPY configs ./configs
+
+ENV PYTHONPATH=/app

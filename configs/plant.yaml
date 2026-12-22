@@ -1,0 +1,38 @@
+plant:
+  id: PLANT-01
+  name: PLANT//OS Dairy Processing Facility
+  description: Software-only simulated dairy processing plant (educational / engineering twin)
+  simulation:
+    tick_ms: 100
+    plc_scan_ms: 100
+    telemetry_publish_ms: 500
+    historian_sample_ms: 1000
+    default_speed: 1.0
+    min_speed: 0.5
+    max_speed: 10.0
+    seed: 42
+    raw_milk_inlet_flow_l_min: 180.0
+    raw_milk_inlet_temp_c: 4.5
+    ambient_temp_c: 22.0
+
+zones:
+  - id: Z01
+    name: Reception
+    description: Raw milk reception, filtration, and chilled storage
+    plc_id: PLC-01
+  - id: Z02
+    name: Processing
+    description: Balance, thermal pasteurization simulation, homogenization, holding, and diversion
+    plc_id: PLC-02
+  - id: Z03
+    name: Cooling and Storage
+    description: Post-process chilling and finished milk storage
+    plc_id: PLC-03
+  - id: Z04
+    name: Packaging
+    description: Bottle filling, capping, and case packaging
+    plc_id: PLC-04
+  - id: Z05
+    name: Utilities and CIP
+    description: Cleaning-in-place solution preparation, circulation, and return
+    plc_id: PLC-05

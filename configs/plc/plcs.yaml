@@ -1,0 +1,31 @@
+plcs:
+  - id: PLC-01
+    name: Reception PLC
+    zone_id: Z01
+    host: virtual-plc
+    port: 5021
+    unit_id: 1
+  - id: PLC-02
+    name: Processing PLC
+    zone_id: Z02
+    host: virtual-plc
+    port: 5022
+    unit_id: 2
+  - id: PLC-03
+    name: Cooling & Storage PLC
+    zone_id: Z03
+    host: virtual-plc
+    port: 5023
+    unit_id: 3
+  - id: PLC-04
+    name: Packaging PLC
+    zone_id: Z04
+    host: virtual-plc
+    port: 5024
+    unit_id: 4
+  - id: PLC-05
+    name: Utilities & CIP PLC
+    zone_id: Z05
+    host: virtual-plc
+    port: 5025
+    unit_id: 5

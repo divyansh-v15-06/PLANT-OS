@@ -1,0 +1,97 @@
+routes:
+  - id: R-01
+    source: INLET
+    destination: M-101
+    nominal_capacity_l_min: 250.0
+    route_type: PRODUCT
+    enabled: true
+  - id: R-02
+    source: M-101
+    destination: M-102
+    nominal_capacity_l_min: 250.0
+    route_type: PRODUCT
+    enabled: true
+  - id: R-03
+    source: M-102
+    destination: M-103
+    nominal_capacity_l_min: 250.0
+    route_type: PRODUCT
+    enabled: true
+  - id: R-04
+    source: M-103
+    destination: M-201
+    nominal_capacity_l_min: 200.0
+    route_type: PRODUCT
+    enabled: true
+  - id: R-05
+    source: M-201
+    destination: M-202
+    nominal_capacity_l_min: 200.0
+    route_type: PRODUCT
+    enabled: true
+  - id: R-06
+    source: M-202
+    destination: M-203
+    nominal_capacity_l_min: 200.0
+    route_type: PRODUCT
+    enabled: true
+  - id: R-07
+    source: M-203
+    destination: M-204
+    nominal_capacity_l_min: 200.0
+    route_type: PRODUCT
+    enabled: true
+  - id: R-08
+    source: M-204
+    destination: M-205
+    nominal_capacity_l_min: 200.0
+    route_type: PRODUCT
+    enabled: true
+  - id: R-09
+    source: M-205
+    destination: M-301
+    nominal_capacity_l_min: 200.0
+    route_type: PRODUCT
+    enabled: true
+  - id: R-10
+    source: M-205
+    destination: M-201
+    nominal_capacity_l_min: 200.0
+    route_type: RETURN
+    enabled: true
+  - id: R-11
+    source: M-301
+    destination: M-302
+    nominal_capacity_l_min: 200.0
+    route_type: PRODUCT
+    enabled: true
+  - id: R-12
+    source: M-302
+    destination: M-401
+    nominal_capacity_l_min: 180.0
+    route_type: PRODUCT
+    enabled: true
+  - id: R-13
+    source: M-401
+    destination: M-402
+    nominal_capacity_l_min: 180.0
+    route_type: PRODUCT
+    enabled: true
+  - id: R-CIP-01
+    source: M-501
+    destination: M-502
+    nominal_capacity_l_min: 250.0
+    route_type: CIP
+    enabled: true
+  - id: R-CIP-02
+    source: M-502
+    destination: M-503
+    nominal_capacity_l_min: 250.0
+    route_type: CIP
+    enabled: true
+  - id: R-CIP-03
+    source: M-503
+    destination: M-501
+    nominal_capacity_l_min: 250.0
+    route_type: CIP
+    enabled: true

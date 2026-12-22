@@ -1,0 +1,81 @@
+alarms:
+  - code: ALM_M102_DP_HIGH
+    machine_id: M-102
+    tag_name: PLANT.Z01.M102.FILTER.DIFF_PRESSURE
+    severity: HIGH
+    condition: GT
+    threshold: 1.5
+    clear_threshold: 1.2
+    message: Milk filtration differential pressure high (filter fouling)
+
+  - code: ALM_M103_LEVEL_HIGH
+    machine_id: M-103
+    tag_name: PLANT.Z01.M103.TANK.LEVEL
+    severity: HIGH
+    condition: GT
+    threshold: 90.0
+    clear_threshold: 85.0
+    message: Raw milk storage tank high level
+
+  - code: ALM_M103_TEMP_HIGH
+    machine_id: M-103
+    tag_name: PLANT.Z01.M103.TANK.TEMPERATURE
+    severity: MEDIUM
+    condition: GT
+    threshold: 7.0
+    clear_threshold: 5.5
+    message: Raw milk storage tank temperature above chilled limit
+
+  - code: ALM_M201_LEVEL_LOW
+    machine_id: M-201
+    tag_name: PLANT.Z02.M201.TANK.LEVEL
+    severity: MEDIUM
+    condition: LT
+    threshold: 15.0
+    clear_threshold: 22.0
+    message: Balance tank low level
+
+  - code: ALM_M204_TEMP_LOW
+    machine_id: M-204
+    tag_name: PLANT.Z02.M204.HOLDING.OUTLET_TEMP
+    severity: CRITICAL
+    condition: LT
+    threshold: 72.0
+    clear_threshold: 72.8
+    message: Holding tube temperature below recipe threshold — diversion active
+
+  - code: ALM_M301_TEMP_HIGH
+    machine_id: M-301
+    tag_name: PLANT.Z03.M301.COOLER.OUTLET_TEMP
+    severity: HIGH
+    condition: GT
+    threshold: 6.5
+    clear_threshold: 5.0
+    message: Cooling unit outlet temperature high
+
+  - code: ALM_M302_LEVEL_HIGH
+    machine_id: M-302
+    tag_name: PLANT.Z03.M302.TANK.LEVEL
+    severity: HIGH
+    condition: GT
+    threshold: 90.0
+    clear_threshold: 85.0
+    message: Processed milk storage tank high level
+
+  - code: ALM_M402_JAM
+    machine_id: M-402
+    tag_name: PLANT.Z04.M402.PACKAGER.JAM
+    severity: HIGH
+    condition: EQ
+    threshold: 1.0
+    clear_threshold: 0.0
+    message: Capping and packaging line jam detected
+
+  - code: ALM_M501_TEMP_LOW
+    machine_id: M-501
+    tag_name: PLANT.Z05.M501.CIP.TEMPERATURE
+    severity: MEDIUM
+    condition: LT
+    threshold: 55.0
+    clear_threshold: 60.0
+    message: CIP solution tank temperature below cleaning target
